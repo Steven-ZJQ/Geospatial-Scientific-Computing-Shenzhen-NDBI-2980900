@@ -1,0 +1,85 @@
+import matplotlib.pyplot as plt
+from PIL import Image
+from matplotlib.patches import Patch
+
+img_paths = [
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2000.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2005.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2010.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2015.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2020.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\建成区\Built_2025.png"
+]
+labels = ["2000", "2005", "2010", "2015", "2020", "2025"]
+
+fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(14, 9), dpi=300)
+axes = axes.flatten()
+
+for i, ax in enumerate(axes):
+    img = Image.open(img_paths[i])
+    ax.imshow(img)
+    ax.text(0.5, -0.07, labels[i], ha="center", transform=ax.transAxes, fontsize=12)
+    ax.axis("off")
+
+legend_elements = [
+    Patch(facecolor='#ff4444', label='Built-up area'),
+    Patch(facecolor='#d0d0d0', label='Non-built-up area')
+]
+fig.legend(handles=legend_elements, loc="lower right", bbox_to_anchor=(0.92, 0.04), fontsize=11)
+
+plt.tight_layout()
+plt.savefig(r"C:\Users\86139\Desktop\深圳\建成区\Shenzhen_Builtup_2000 to 2025.png", bbox_inches="tight", dpi=300)
+plt.show()
+
+import matplotlib.pyplot as plt
+from PIL import Image
+
+img_paths = [
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2000.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2005.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2010.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2015.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2020.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\NDBI 直方图\2025.png"
+]
+labels = ["2000", "2005", "2010", "2015", "2020", "2025"]
+
+fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(14, 9), dpi=300)
+axes = axes.flatten()
+
+for i, ax in enumerate(axes):
+    img = Image.open(img_paths[i])
+    ax.imshow(img)
+    ax.text(0.5, -0.07, labels[i], ha="center", transform=ax.transAxes, fontsize=12)
+    ax.axis("off")
+
+plt.tight_layout()
+plt.savefig(r"C:\Users\86139\Desktop\深圳\NDBI 直方图\NDBI_histogram_combined.png", bbox_inches="tight", dpi=300)
+plt.show()
+
+
+import matplotlib.pyplot as plt
+from PIL import Image
+
+img_paths = [
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2000.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2005.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2010.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2015.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2020.png",
+    r"C:\Users\86139\Desktop\Final report\深圳\SZ NDBI\NDBI_2025.png"
+]
+labels = ["2000", "2005", "2010", "2015", "2020", "2025"]
+
+fig, axes = plt.subplots(nrows=2, ncols=3, figsize=(14, 9), dpi=300)
+axes = axes.flatten()
+
+for i, ax in enumerate(axes):
+    img = Image.open(img_paths[i])
+    ax.imshow(img)
+    ax.text(0.5, -0.07, labels[i], ha="center", transform=ax.transAxes, fontsize=12)
+    ax.axis("off")
+
+plt.tight_layout()
+plt.savefig(r"C:\Users\86139\Desktop\深圳\SZ NDBI\SZ_NDBI_combined.png", bbox_inches="tight", dpi=300)
+plt.show()

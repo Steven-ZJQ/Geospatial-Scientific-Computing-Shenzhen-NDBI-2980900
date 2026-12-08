@@ -1,0 +1,88 @@
+var sz = ee.FeatureCollection("FAO/GAUL/2015/level2")
+         .filter(ee.Filter.eq("ADM2_NAME", "Shenzhen"));
+var szBbox = ee.Geometry.BBox(113.75, 22.4, 114.65, 22.85);
+sz = ee.Algorithms.If(sz.size().gt(0), sz, ee.FeatureCollection(ee.Feature(szBbox)));
+sz = ee.FeatureCollection(sz);
+sz = ee.FeatureCollection(sz);
+
+function maskCloudSR(img){
+  var qa = img.select('QA_PIXEL');
+  var cloud = qa.bitwiseAnd(1 << 3).eq(0);
+  var cloudShadow = qa.bitwiseAnd(1 << 4).eq(0);
+  var mask = cloud.and(cloudShadow);
+  return img.updateMask(mask);
+}
+
+function calNDBI(img, sat){
+  var swir, nir;
+  if(sat == "L5"){
+    swir = img.select("SR_B5");
+    nir = img.select("SR_B4");
+  }else if(sat == "L7"){
+    swir = img.select("SR_B5");
+    nir = img.select("SR_B4");
+  }else if(sat == "L8"){
+    swir = img.select("SR_B6");
+    nir = img.select("SR_B5");
+  }else if(sat == "L9"){
+    swir = img.select("SR_B6");
+    nir = img.select("SR_B5");
+  }
+  var ndbi = img.expression('(SWIR - NIR)/(SWIR + NIR)',{SWIR:swir,NIR:nir}).rename("NDBI");
+  return ndbi.clip(sz);
+}
+
+var yearSat = [
+  {y:2000, sat:"L5", col:"LANDSAT/LT05/C02/T1_L2", thresh:-0.02},
+  {y:2005, sat:"L5", col:"LANDSAT/LT05/C02/T1_L2", thresh:-0.03},
+  {y:2010, sat:"L7", col:"LANDSAT/LE07/C02/T1_L2", thresh:-0.04},
+  {y:2015, sat:"L8", col:"LANDSAT/LC08/C02/T1_L2", thresh:-0.08},
+  {y:2020, sat:"L8", col:"LANDSAT/LC08/C02/T1_L2", thresh:-0.08},
+  {y:2025, sat:"L9", col:"LANDSAT/LC09/C02/T1_L2", thresh:-0.12}
+];
+
+yearSat.forEach(function(d){
+  var start = (d.y - 1) + "-10-01";
+  var end = (d.y + 1) + "-04-01";
+  var col = ee.ImageCollection(d.col)
+    .filterDate(start, end)
+    .filterBounds(sz)
+    .filter(ee.Filter.lt("CLOUD_COVER",40))
+    .map(maskCloudSR)
+    .map(function(img){return calNDBI(img, d.sat)});
+
+  var imgCount = col.size();
+  var ndbiMed = ee.Image(ee.Algorithms.If(
+    imgCount.gt(0),
+    col.median(),
+    ee.Image().rename("NDBI")
+  ));
+  
+  var built = ndbiMed.gt(d.thresh).rename("built");
+
+  var areaImage = built.multiply(ee.Image.pixelArea());
+  var areaResult = areaImage.reduceRegion({
+    reducer: ee.Reducer.sum(),
+    geometry: sz.geometry(),
+    scale:30,
+    maxPixels:1e13
+  });
+
+  var builtAreaSqm = ee.Number(areaResult.get("built"));
+  var builtAreaKm2 = builtAreaSqm.divide(1000000);
+
+  print("Year: " + d.y + " | Sensor:"+d.sat+" | Threshold:"+d.thresh+" | Image number:", imgCount, " | Built-up area (km²):", builtAreaKm2);
+})
+
+var histChart = ui.Chart.image.histogram({
+  image: ndbiMed.select('NDBI'),
+  region: sz,
+  scale:30,
+  maxPixels:1e13
+}).setOptions({
+  title: 'NDBI Histogram ' + d.y + ' ' + d.sat,
+  hAxis: {title:'NDBI value'},
+  vAxis: {title:'Pixel count'}
+})
+print(histChart)
+
