@@ -1,6 +1,6 @@
 Submission Overview (Student ID: 2980900)
 
-2980900.pdf: Final project report ("Using Landsat Imagery and NDBI to Assess Built-up Area Expansion in Shenzhen from 2000 to 2025").
+2980900.pdf（In Blackboard）: Final project report ("Using Landsat Imagery and NDBI to Assess Built-up Area Expansion in Shenzhen from 2000 to 2025").
 
 Supporting code files (.txt):
 
